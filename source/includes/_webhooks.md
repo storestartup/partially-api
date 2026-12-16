@@ -1323,6 +1323,7 @@ Sent when a dispute is closed, either won or lost.
           "dynamic": false,
           "dynamic_type": "generic",
           "id": "7be7275d-1518-4837-ac9e-ddde24904b2a",
+          "image": "https://storestartup.myshopify.com/cdn/shop/products/Gold-Shirt-630x531_small.jpg?v=1617741910",
           "inserted_at": "2018-08-06T14:59:58Z",
           "integration": "woocommerce",
           "integration_id": null,
@@ -1399,7 +1400,7 @@ Sent when a dispute is closed, either won or lost.
 }
 ```
 
-Sent when a Partial.ly checkout is abandoned. The amount of time it takes to triggered this can be configured in your abandoned cart settings in the Partial.ly merchant portal. Note that if the customer hasn't made it through the customer step of the checkout process by the time the checkout is considered abandoned, this information will be empty in the webhook.
+Sent when a Partial.ly checkout is abandoned. The amount of time it takes to triggered this can be configured in your checkout settings in the Partial.ly merchant portal. Note that if the customer hasn't made it through the customer step of the checkout process by the time the checkout is considered abandoned, this information will be empty in the webhook.
 
 ## installment_rescheduled event
 
