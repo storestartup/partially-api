@@ -145,6 +145,8 @@ You can set the `create_stripe_payment_intent` parameter to true and Partially w
 
 To open the payment plan with a saved payment method, use the [open](#open-a-payment-plan) method after it has been created.
 
+Shipping, tax, discount, and fee charges can be added as [line items](#line_items) with `dynamic` set to true and a `dynamic_type`. These are shown separately from the products on the payment plan. The `amount` is the payment plan total, so it must include them, and the payment plan's `subtotal` is the `amount` less these line items. A request is rejected, and nothing is created, if a line item is invalid or if these line items total more than the `amount`.
+
 ### HTTP Request
 
 `POST /payment_plan`
@@ -153,12 +155,13 @@ To open the payment plan with a saved payment method, use the [open](#open-a-pay
 
 Parameter | Type | Required | Description
 --------- | -----------  | -------- | ------
-amount | decimal | yes | total amount of the payment plan
+amount | decimal | yes | total amount of the payment plan, including any shipping, tax, discount, and fee line items
 customer_id | string | no | id of customer to associate with, required if customer not set
 customer | object | no | [customer](#customers) object to associate with, required if customer_id not set
 offer_id | string | no | id of offer to use to generate payment schedule, required if payment_schedule not set
 payment_schedule | object | no | [payment schedule](#payment-schedules) parameters, required if offer_id not set
-meta | object | no | any custom meta data. May also set line_items key to an array of `line_items` (see below)
+line_items | array | no | array of [line_items](#line_items) (see below)
+meta | object | no | any custom meta data. Line items may also be sent in its `line_items` key instead of the top-level `line_items` parameter
 currency | string | no | 3 letter currency code. Default to USD
 ip_address | string | no | ip address of customer
 user_agent | string | no | user agent of customer
@@ -176,11 +179,36 @@ create_stripe_payment_intent | boolean | no | set to true to create a Stripe pay
 
 
 ### line_items
+
+```json
+{
+    "amount": 120,
+    "customer_id": "452cc42f-d999-4c0f-998b-325c4e0e8f57",
+    "offer_id": "60aed439-473f-48e0-80ef-3a8627dd243a",
+    "line_items": [
+        {"name": "Widget", "price": 50, "quantity": 2},
+        {"name": "Ground shipping", "price": 10, "dynamic": true, "dynamic_type": "shipping"},
+        {"name": "Sales tax", "price": 8, "dynamic": true, "dynamic_type": "tax"},
+        {"name": "Handling fee", "price": 2, "dynamic": true, "dynamic_type": "fee"}
+    ]
+}
+```
+
+> The payment plan created from the request above has an `amount` of 120 and a `subtotal` of 100
+
+Each line item is either a product or, with `dynamic` set to true, a shipping, tax, discount, or fee line.
+
+Product line items are added to the payment plan as-is. Their total should match the payment plan's `subtotal`, which is the `amount` less any dynamic line items.
+
+Dynamic line items are shown separately from the products on the payment plan. Setting a `dynamic_type` other than `generic` makes a line item dynamic, so `dynamic` can be left out. Discount line items are always stored as a negative amount, whether the price is sent as positive or negative.
+
 Parameter | Type | Required | Description
 --------- | -----------  | -------- | ------
-name | string | yes | description of the line item
+name | string | yes | description of the line item. Optional for dynamic line items, which default to the type, e.g. "Shipping"
 price | decimal | yes | unit price of the line item
-quantity | integer | yes | quantity
+quantity | integer | no | quantity. Defaults to 1
+dynamic | boolean | no | set to true for a shipping, tax, discount, or fee line item. Defaults to false
+dynamic_type | string | no | generic, shipping, tax, discount, or fee. Defaults to generic, which is a product, or a fee when `dynamic` is true
 image | string | no | URL for an image to display in Partial.ly
 weight | decimal | no | weight of the item
 weight_units | string | no | lb, g, kg, oz
