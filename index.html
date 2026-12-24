@@ -250,6 +250,9 @@
                   <li>
                     <a href="#update-an-offer" class="toc-h2 toc-link" data-title="Update an offer">Update an offer</a>
                   </li>
+                  <li>
+                    <a href="#custom-installments-at-checkout" class="toc-h2 toc-link" data-title="Custom installments at checkout">Custom installments at checkout</a>
+                  </li>
               </ul>
           </li>
           <li>
@@ -406,6 +409,15 @@
                   </li>
                   <li>
                     <a href="#create-a-new-payment-schedule" class="toc-h2 toc-link" data-title="Create a new payment schedule">Create a new payment schedule</a>
+                  </li>
+                  <li>
+                    <a href="#preview-a-payment-schedule" class="toc-h2 toc-link" data-title="Preview a payment schedule">Preview a payment schedule</a>
+                  </li>
+                  <li>
+                    <a href="#calendar-rule-schedules" class="toc-h2 toc-link" data-title="Calendar rule schedules">Calendar rule schedules</a>
+                  </li>
+                  <li>
+                    <a href="#custom-installments" class="toc-h2 toc-link" data-title="Custom installments">Custom installments</a>
                   </li>
                   <li>
                     <a href="#add-a-contract-signature" class="toc-h2 toc-link" data-title="Add a contract signature">Add a contract signature</a>
@@ -977,8 +989,29 @@ You must replace <code>your_api_key</code> with your personal API key.
 <td>starts_date_max_days</td>
 <td>integer</td>
 <td>no</td>
-<td></td>
-<td>the maximum payment frequency the customer can choose</td>
+<td>30</td>
+<td>when starts_date_flexible is true, the maximum number of days in the future the customer can choose</td>
+</tr>
+<tr>
+<td>custom_installments_allowed</td>
+<td>boolean</td>
+<td>no</td>
+<td>false</td>
+<td>allow the checkout button to set the dates and amounts of payments. See <a href="#custom-installments-at-checkout">custom installments at checkout</a></td>
+</tr>
+<tr>
+<td>custom_installments_max_days</td>
+<td>integer</td>
+<td>no</td>
+<td>90</td>
+<td>the latest the last custom installment can be, in days from checkout. Maximum 1830</td>
+</tr>
+<tr>
+<td>custom_installments_max_payments</td>
+<td>integer</td>
+<td>no</td>
+<td>12</td>
+<td>the maximum number of custom installments. Maximum 60</td>
 </tr>
 </tbody></table>
 <h2 id='update-an-offer'>Update an offer</h2><pre class="highlight shell tab-shell"><code>curl <span class="s2">"https://partial.ly/api/offer/60aed439-473f-48e0-80ef-3a8627dd243a"</span> <span class="se">\</span>
@@ -1047,6 +1080,45 @@ You must replace <code>your_api_key</code> with your personal API key.
 <p><em>replace :id with the id of the offer to update</em></p>
 
 <p>Same parameters as create offer</p>
+<h2 id='custom-installments-at-checkout'>Custom installments at checkout</h2><pre class="highlight html tab-html"><code><span class="nt">&lt;div</span> <span class="na">id=</span><span class="s">"partiallyCheckoutBtn"</span><span class="nt">&gt;&lt;/div&gt;</span>
+<span class="nt">&lt;script&gt;</span>
+<span class="nb">document</span><span class="p">.</span><span class="nx">partiallyButtonConfig</span> <span class="o">=</span> <span class="p">{</span>
+  <span class="na">offer</span><span class="p">:</span> <span class="s1">'60aed439-473f-48e0-80ef-3a8627dd243a'</span><span class="p">,</span>
+  <span class="na">amount</span><span class="p">:</span> <span class="mi">1500</span><span class="p">,</span>
+  <span class="na">currency</span><span class="p">:</span> <span class="s1">'USD'</span><span class="p">,</span>
+  <span class="na">renderSelector</span><span class="p">:</span> <span class="s1">'#partiallyCheckoutBtn'</span><span class="p">,</span>
+  <span class="na">installments</span><span class="p">:</span> <span class="p">[</span>
+    <span class="p">{</span><span class="na">date</span><span class="p">:</span> <span class="s1">'2027-01-15'</span><span class="p">,</span> <span class="na">amount</span><span class="p">:</span> <span class="mi">500</span><span class="p">},</span>
+    <span class="p">{</span><span class="na">date</span><span class="p">:</span> <span class="s1">'2027-02-01'</span><span class="p">,</span> <span class="na">amount</span><span class="p">:</span> <span class="mi">250</span><span class="p">},</span>
+    <span class="p">{</span><span class="na">date</span><span class="p">:</span> <span class="s1">'2027-03-01'</span><span class="p">,</span> <span class="na">amount</span><span class="p">:</span> <span class="mi">450</span><span class="p">}</span>
+  <span class="p">]</span>
+<span class="p">};</span>
+
+<span class="p">(</span><span class="kd">function</span><span class="p">()</span> <span class="p">{</span>
+  <span class="kd">var</span> <span class="nx">script</span> <span class="o">=</span> <span class="nb">document</span><span class="p">.</span><span class="nx">createElement</span><span class="p">(</span><span class="s1">'script'</span><span class="p">);</span>
+  <span class="nx">script</span><span class="p">.</span><span class="nx">src</span> <span class="o">=</span> <span class="s1">'https://partial.ly/js/partially-checkout-button.js'</span><span class="p">;</span>
+  <span class="nx">script</span><span class="p">.</span><span class="nx">async</span> <span class="o">=</span> <span class="kc">true</span><span class="p">;</span>
+  <span class="nb">document</span><span class="p">.</span><span class="nx">head</span><span class="p">.</span><span class="nx">appendChild</span><span class="p">(</span><span class="nx">script</span><span class="p">);</span>
+<span class="p">})();</span>
+<span class="nt">&lt;/script&gt;</span>
+</code></pre>
+<blockquote>
+<p>With a 20% down payment, 300 is paid at checkout and the installments add up to the remaining 1200</p>
+</blockquote>
+
+<p>If an offer has <em>custom_installments_allowed</em> set to true, the checkout button can set the date, and optionally the amount, of each payment with its <em>installments</em> option. The down payment and fees still come from the offer, but its term, frequency, and start date are not used.</p>
+
+<ul>
+<li>Set an amount for every installment, or for none of them. Without amounts, the balance is split evenly</li>
+<li>Amounts must add up to the button&#39;s <em>amount</em> minus the offer&#39;s down payment. Leave amounts out if either can change</li>
+<li>Every date must be after the day the customer checks out. Once the first date has passed, checkout shows an error until you update the dates</li>
+<li>The number of installments and the last date must be within the offer&#39;s <em>custom_installments_max_payments</em> and <em>custom_installments_max_days</em></li>
+<li>If the offer has a flexible down payment, amounts must add up using its default down payment, or the one set with the button&#39;s <em>downPayment</em> option. If the customer chooses a different one, the amounts are scaled to the new balance</li>
+</ul>
+
+<aside class="warning">
+The installments are part of the checkout URL, so a customer could edit them within the limits of the offer. To create payment plans with installments a customer can't edit, <a href="#create-a-new-payment-plan">create the payment plan</a> with the API and set its <a href="#custom-installments">custom installments</a>.
+</aside>
 <h1 id='offer-items'>Offer Items</h1>
 <p>Offer items are additional line items that can automatically be added to a payment plan, a customer fee for instance.
 Offer items can be for fixed amounts or a percent of the payment plan subtotal.</p>
@@ -2524,6 +2596,8 @@ but all personally identifiable customer information will be anonymized. If the 
 <p>In case the supplied payment method requires 3d secure authentication (required for <a href="https://stripe.com/payments/strong-customer-authentication">Strong Customer Authentication</a>), the resulting payment plan will have status &quot;requires_action&quot; and will contain the &quot;redirect_url&quot; key. In this scenario, you should redirect the user to the &quot;redirect_url&quot; to authorize the payment, after which point they will be redirected back to the &quot;return_url&quot; you provide.</p>
 
 <p>If the payment plan is currently in <code>defaulted</code> status, you must first call the <a href="#generate-reopen-payment-schedule">generate reopen schedule</a> endpoint to generate a new payment schedule, which you can use to display the updated contract to the customer, before calling the open payment plan endpoint with their signature and payment method.</p>
+
+<p>A payment plan with <a href="#custom-installments">custom installments</a> must be opened before its first installment date. After that, <a href="#create-a-new-payment-schedule">create a new payment schedule</a> with new dates first.</p>
 <h3 id='http-request-2'>HTTP request</h3>
 <p><code>PUT /payment_plan/open/:id</code></p>
 
@@ -2690,6 +2764,10 @@ but all personally identifiable customer information will be anonymized. If the 
 </span><span class="p">}</span><span class="w">
 </span></code></pre>
 <p>Generates a new payment schedule for a <code>defaulted</code> status payment plan. This must be done before reopening a defauted payment plan. You can show the contract body from the newly created payment schedule to the customer to collect their signature before opening the payment plan.</p>
+
+<p>If the payment plan had a <a href="#calendar-rule-schedules">calendar rule</a>, the remaining payments follow the same rule, starting the day after the payment plan is reopened. If it had <a href="#custom-installments">custom installments</a>, the remaining dates are kept if they are all still in the future. Otherwise, they are all moved later by the same number of days. Check the returned <em>installments</em> before showing the contract to the customer.</p>
+
+<p>A schedule can&#39;t be generated while the payment plan has a payment that is still processing.</p>
 <h3 id='http-request-3'>HTTP request</h3>
 <p><code>POST /payment_plan/reopen_schedule/:id</code></p>
 
@@ -4658,7 +4736,41 @@ signs the updated payment schedule contract from the create step and processes t
 <td>frequency</td>
 <td>frequency of payments</td>
 </tr>
+<tr>
+<td>term_units</td>
+<td>type of units for the term</td>
+</tr>
+<tr>
+<td>term_date</td>
+<td>final payment date when using term_units=date</td>
+</tr>
+<tr>
+<td>frequency_units</td>
+<td>type of units for the payment frequency</td>
+</tr>
+<tr>
+<td>frequency_days</td>
+<td>array of specific days of the month for payments, when using frequency_units=days_month</td>
+</tr>
+<tr>
+<td>starts_auto</td>
+<td>whether or not to automatically schedule the first installment relative to today&#39;s date</td>
+</tr>
+<tr>
+<td>starts_date</td>
+<td>date of the first scheduled installment, or the date a calendar rule starts from</td>
+</tr>
+<tr>
+<td>rrule, workday_roll, workday_region, exdates</td>
+<td>see <a href="#calendar-rule-schedules">calendar rule schedules</a></td>
+</tr>
+<tr>
+<td>installments</td>
+<td>see <a href="#custom-installments">custom installments</a>. Replaces all of the payment schedule&#39;s installments</td>
+</tr>
 </tbody></table>
+
+<p>To change a payment schedule with a calendar rule or custom installments back to a regular one, send <em>frequency_units</em>, <em>frequency</em>, <em>term_units</em>, <em>term</em>, and <em>starts_auto</em>.</p>
 <h2 id='get-contract-pdf'>Get contract pdf</h2>
 <p>Gets the binary pdf of the signed contract</p>
 <h3 id='http-request-2'>HTTP Request</h3>
@@ -4892,7 +5004,7 @@ Can&#39;t be done for open or paid status plans.</p>
 <td>string</td>
 <td>no</td>
 <td>months</td>
-<td>type of units for the payment plan term. days, weeks, months, days_month (for specific days of the month)</td>
+<td>type of units for the payment frequency. days, weeks, months, days_month (for specific days of the month), rule (a <a href="#calendar-rule-schedules">calendar rule</a>), or custom (<a href="#custom-installments">custom installments</a>)</td>
 </tr>
 <tr>
 <td>frequency_days</td>
@@ -4934,9 +5046,315 @@ Can&#39;t be done for open or paid status plans.</p>
 <td>string</td>
 <td>no</td>
 <td></td>
-<td>if starts_auto is false, the specified date will be the date of the first scheduled installment. YYYY-mm-dd</td>
+<td>if starts_auto is false, the specified date will be the date of the first scheduled installment. For calendar rules, the date the rule starts from. YYYY-mm-dd</td>
+</tr>
+<tr>
+<td>rrule</td>
+<td>string</td>
+<td>no</td>
+<td></td>
+<td>calendar rule for the payment dates, required if frequency_units is rule. See <a href="#calendar-rule-schedules">calendar rule schedules</a></td>
+</tr>
+<tr>
+<td>workday_roll</td>
+<td>string</td>
+<td>no</td>
+<td>none</td>
+<td>for calendar rules, where to move payments that fall on a weekend. none, following, preceding, or modified_following</td>
+</tr>
+<tr>
+<td>workday_region</td>
+<td>string</td>
+<td>no</td>
+<td>country of merchant</td>
+<td>for calendar rules, 2 letter country code whose weekends workday_roll avoids</td>
+</tr>
+<tr>
+<td>exdates</td>
+<td>array</td>
+<td>no</td>
+<td></td>
+<td>for calendar rules, dates to skip, for example <code>[&quot;2027-02-28&quot;]</code></td>
+</tr>
+<tr>
+<td>installments</td>
+<td>array</td>
+<td>no</td>
+<td></td>
+<td>date and optional amount of each payment, required if frequency_units is custom. See <a href="#custom-installments">custom installments</a></td>
 </tr>
 </tbody></table>
+
+<p>When <em>frequency_units</em> is rule or custom, the term is set automatically and <em>term</em>, <em>term_units</em>, and <em>frequency</em> are not used.</p>
+<h2 id='preview-a-payment-schedule'>Preview a payment schedule</h2><pre class="highlight shell tab-shell"><code>curl <span class="s2">"https://partial.ly/api/payment_schedule/preview"</span> <span class="se">\</span>
+  -H <span class="s2">"Authorization: Bearer your_api_key"</span> <span class="se">\</span>
+  -H <span class="s2">"Accept: application/json"</span> <span class="se">\</span>
+  -H <span class="s2">"Content-Type: application/json"</span> <span class="se">\</span>
+  -X POST <span class="se">\</span>
+  --data <span class="s1">'{"payment_plan_id": "71f98dc3-6d89-4e56-b14b-c0e27dac0158", "amount": 600, "frequency_units": "rule", "rrule": "FREQ=MONTHLY;BYMONTHDAY=-1;COUNT=4", "starts_date": "2027-01-01", "workday_roll": "modified_following", "exdates": ["2027-02-28"]}'</span>
+</code></pre><pre class="highlight javascript tab-javascript"><code><span class="c1">// examples use the request library</span>
+<span class="c1">// https://github.com/request/request</span>
+<span class="kd">var</span> <span class="nx">request</span> <span class="o">=</span> <span class="nx">require</span><span class="p">(</span><span class="s1">'request'</span><span class="p">);</span>
+
+<span class="kd">var</span> <span class="nx">options</span> <span class="o">=</span> <span class="p">{</span>
+  <span class="na">url</span><span class="p">:</span> <span class="s1">'https://partial.ly/api/payment_schedule/preview'</span><span class="p">,</span>
+  <span class="na">headers</span><span class="p">:</span> <span class="p">{</span>
+    <span class="na">Authorization</span><span class="p">:</span> <span class="s1">'Bearer your_api_key'</span><span class="p">,</span>
+    <span class="na">Accept</span><span class="p">:</span> <span class="s1">'application/json'</span><span class="p">,</span>
+    <span class="s1">'Content-Type'</span><span class="p">:</span> <span class="s1">'application/json'</span>
+  <span class="p">},</span>
+  <span class="na">method</span><span class="p">:</span> <span class="s1">'POST'</span><span class="p">,</span>
+  <span class="na">json</span><span class="p">:</span> <span class="kc">true</span><span class="p">,</span>
+  <span class="na">body</span><span class="p">:</span> <span class="p">{</span>
+    <span class="na">payment_plan_id</span><span class="p">:</span> <span class="s1">'71f98dc3-6d89-4e56-b14b-c0e27dac0158'</span><span class="p">,</span>
+    <span class="na">amount</span><span class="p">:</span> <span class="mi">600</span><span class="p">,</span>
+    <span class="na">frequency_units</span><span class="p">:</span> <span class="s1">'rule'</span><span class="p">,</span>
+    <span class="na">rrule</span><span class="p">:</span> <span class="s1">'FREQ=MONTHLY;BYMONTHDAY=-1;COUNT=4'</span><span class="p">,</span>
+    <span class="na">starts_date</span><span class="p">:</span> <span class="s1">'2027-01-01'</span><span class="p">,</span>
+    <span class="na">workday_roll</span><span class="p">:</span> <span class="s1">'modified_following'</span><span class="p">,</span>
+    <span class="na">exdates</span><span class="p">:</span> <span class="p">[</span><span class="s1">'2027-02-28'</span><span class="p">]</span>
+  <span class="p">}</span>
+<span class="p">};</span>
+
+<span class="nx">request</span><span class="p">(</span><span class="nx">options</span><span class="p">,</span> <span class="kd">function</span> <span class="p">(</span><span class="nx">error</span><span class="p">,</span> <span class="nx">response</span><span class="p">,</span> <span class="nx">body</span><span class="p">)</span> <span class="p">{</span>
+  <span class="c1">// asynchronous callback function</span>
+<span class="p">});</span>
+</code></pre>
+<blockquote>
+<p>The above command returns JSON structured like this:</p>
+</blockquote>
+<pre class="highlight json tab-json"><code><span class="p">{</span><span class="w">
+    </span><span class="s2">"explanation"</span><span class="p">:</span><span class="w"> </span><span class="s2">"last day of every month: 3 payments, from Friday January 29 2027 to Friday April 30 2027"</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"amount"</span><span class="p">:</span><span class="w"> </span><span class="mi">600</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"down_payment_amount"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"currency"</span><span class="p">:</span><span class="w"> </span><span class="s2">"USD"</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"installments"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
+        </span><span class="p">{</span><span class="w">
+            </span><span class="s2">"date"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2027-01-29"</span><span class="p">,</span><span class="w">
+            </span><span class="s2">"amount"</span><span class="p">:</span><span class="w"> </span><span class="mi">200</span><span class="w">
+        </span><span class="p">},</span><span class="w">
+        </span><span class="p">{</span><span class="w">
+            </span><span class="s2">"date"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2027-03-31"</span><span class="p">,</span><span class="w">
+            </span><span class="s2">"amount"</span><span class="p">:</span><span class="w"> </span><span class="mi">200</span><span class="w">
+        </span><span class="p">},</span><span class="w">
+        </span><span class="p">{</span><span class="w">
+            </span><span class="s2">"date"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2027-04-30"</span><span class="p">,</span><span class="w">
+            </span><span class="s2">"amount"</span><span class="p">:</span><span class="w"> </span><span class="mi">200</span><span class="w">
+        </span><span class="p">}</span><span class="w">
+    </span><span class="p">],</span><span class="w">
+    </span><span class="s2">"warnings"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
+        </span><span class="s2">"Skipped 2027-02-28. Skipped dates count towards COUNT, so there are 3 payments instead of 4."</span><span class="p">,</span><span class="w">
+        </span><span class="s2">"Moved off the weekend: 2027-01-31 to 2027-01-29. Holidays are not taken into account."</span><span class="w">
+    </span><span class="p">]</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre>
+<p>Returns the installments that a <a href="#calendar-rule-schedules">calendar rule</a> or <a href="#custom-installments">custom installments</a> would create for a payment plan, without saving anything. Use it to check the dates and amounts before creating the payment schedule. Other types of payment schedules can&#39;t be previewed.</p>
+<h3 id='http-request-4'>HTTP Request</h3>
+<p><code>POST /payment_schedule/preview</code></p>
+<h3 id='parameters-3'>Parameters</h3>
+<p>Accepts the same parameters as <a href="#create-a-new-payment-schedule">create a new payment schedule</a>. <em>payment_plan_id</em>, <em>amount</em>, and either <em>rrule</em> or <em>installments</em> are required.</p>
+<h3 id='response'>Response</h3>
+<table><thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+</tr>
+</thead><tbody>
+<tr>
+<td>explanation</td>
+<td>the payment schedule in words</td>
+</tr>
+<tr>
+<td>amount</td>
+<td>amount of the payment schedule</td>
+</tr>
+<tr>
+<td>down_payment_amount</td>
+<td>amount of the down payment</td>
+</tr>
+<tr>
+<td>currency</td>
+<td>currency of the payment plan</td>
+</tr>
+<tr>
+<td>installments</td>
+<td>the date and amount of each payment after the down payment</td>
+</tr>
+<tr>
+<td>warnings</td>
+<td>array of messages about dates that may not be what you expect, such as skipped or moved payments</td>
+</tr>
+</tbody></table>
+<h2 id='calendar-rule-schedules'>Calendar rule schedules</h2><pre class="highlight json tab-json"><code><span class="p">{</span><span class="w">
+    </span><span class="s2">"payment_plan_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"71f98dc3-6d89-4e56-b14b-c0e27dac0158"</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"amount"</span><span class="p">:</span><span class="w"> </span><span class="mi">600</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"frequency_units"</span><span class="p">:</span><span class="w"> </span><span class="s2">"rule"</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"rrule"</span><span class="p">:</span><span class="w"> </span><span class="s2">"FREQ=MONTHLY;BYDAY=1MO;COUNT=4"</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"starts_date"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2027-01-01"</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre>
+<blockquote>
+<p>The request above schedules 4 payments of 150, on the first Monday of each month: January 4, February 1, March 1, and April 5, 2027</p>
+</blockquote>
+
+<p>Set <em>frequency_units</em> to <code>rule</code> to schedule payments with a calendar rule, such as the first Monday or the last day of every month. The rule is sent in the <em>rrule</em> parameter, using the iCalendar <a href="https://datatracker.ietf.org/doc/html/rfc5545#section-3.3.10">RRULE format</a>. The balance after the down payment is split evenly between the payments. These parameters can be used when creating or updating a payment schedule, and in the <em>payment_schedule</em> parameter when <a href="#create-a-new-payment-plan">creating a payment plan</a>. Offers don&#39;t support calendar rules.</p>
+
+<table><thead>
+<tr>
+<th>Rule</th>
+<th>Payments</th>
+</tr>
+</thead><tbody>
+<tr>
+<td><code>FREQ=MONTHLY;BYDAY=1MO;COUNT=6</code></td>
+<td>first Monday of every month, 6 times</td>
+</tr>
+<tr>
+<td><code>FREQ=MONTHLY;BYDAY=-1FR;COUNT=6</code></td>
+<td>last Friday of every month, 6 times</td>
+</tr>
+<tr>
+<td><code>FREQ=MONTHLY;BYMONTHDAY=-1;COUNT=6</code></td>
+<td>last day of every month, 6 times</td>
+</tr>
+<tr>
+<td><code>FREQ=WEEKLY;INTERVAL=2;BYDAY=FR;COUNT=8</code></td>
+<td>every other Friday, 8 times</td>
+</tr>
+<tr>
+<td><code>FREQ=MONTHLY;BYMONTHDAY=15;UNTIL=20271231</code></td>
+<td>the 15th of every month through December 31, 2027. Requires <em>starts_date</em></td>
+</tr>
+</tbody></table>
+
+<p>A rule must meet these requirements:</p>
+
+<ul>
+<li><code>FREQ</code> is <code>DAILY</code>, <code>WEEKLY</code>, <code>MONTHLY</code>, or <code>YEARLY</code></li>
+<li>It has an end, either <code>COUNT</code> (the number of payments) or <code>UNTIL</code> (the last possible date)</li>
+<li>All payments are after today, with at most 60 payments over 5 years</li>
+<li>It only contains dates, so parts such as <code>BYHOUR</code> can&#39;t be used</li>
+</ul>
+
+<aside class="notice">
+Months without the given day are skipped. For example, <code>BYMONTHDAY=31</code> has no payment in February or April. Use <code>BYMONTHDAY=-1</code> for the last day of every month.
+</aside>
+<h3 id='when-the-rule-starts'>When the rule starts</h3>
+<p>With a <em>starts_date</em>, the rule starts counting on that date and the payment dates are fixed. The <em>starts_date</em> returned is the first date the rule gives, which can be later than the one you sent.</p>
+
+<p>Without a <em>starts_date</em>, the rule starts the day after the payment plan is opened, so the payment dates change until then.</p>
+<h3 id='moving-payments-off-weekends'>Moving payments off weekends</h3>
+<p><em>workday_roll</em> sets what happens to payments that fall on a weekend. For example, for payments on a Saturday and on a Sunday at the end of the month:</p>
+
+<table><thead>
+<tr>
+<th>workday_roll</th>
+<th>Description</th>
+<th>Sat Jan 2, 2027</th>
+<th>Sun Jan 31, 2027</th>
+</tr>
+</thead><tbody>
+<tr>
+<td>none</td>
+<td>keep the date. This is the default</td>
+<td>Sat Jan 2</td>
+<td>Sun Jan 31</td>
+</tr>
+<tr>
+<td>following</td>
+<td>move to the next workday</td>
+<td>Mon Jan 4</td>
+<td>Mon Feb 1</td>
+</tr>
+<tr>
+<td>preceding</td>
+<td>move to the previous workday</td>
+<td>Fri Jan 1</td>
+<td>Fri Jan 29</td>
+</tr>
+<tr>
+<td>modified_following</td>
+<td>move to the next workday, or to the previous one if the next is in another month</td>
+<td>Mon Jan 4</td>
+<td>Fri Jan 29</td>
+</tr>
+</tbody></table>
+
+<p>Weekends are those of the country in <em>workday_region</em>, which defaults to the country of your merchant account. Holidays are not taken into account. The request is rejected if moving payments would put two on the same day.</p>
+<h3 id='skipping-dates'>Skipping dates</h3>
+<p>Send an array of dates in <em>exdates</em> to skip them. Skipped dates still count towards <code>COUNT</code>, so a rule with <code>COUNT=4</code> and one skipped date has 3 payments. The balance is split between the remaining payments.</p>
+<h2 id='custom-installments'>Custom installments</h2><pre class="highlight json tab-json"><code><span class="p">{</span><span class="w">
+    </span><span class="s2">"payment_plan_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"71f98dc3-6d89-4e56-b14b-c0e27dac0158"</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"amount"</span><span class="p">:</span><span class="w"> </span><span class="mi">750</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"down_payment"</span><span class="p">:</span><span class="w"> </span><span class="mi">20</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"down_payment_type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"percent"</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"frequency_units"</span><span class="p">:</span><span class="w"> </span><span class="s2">"custom"</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"installments"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
+        </span><span class="p">{</span><span class="s2">"date"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2027-01-15"</span><span class="p">,</span><span class="w"> </span><span class="s2">"amount"</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span><span class="p">},</span><span class="w">
+        </span><span class="p">{</span><span class="s2">"date"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2027-02-01"</span><span class="p">,</span><span class="w"> </span><span class="s2">"amount"</span><span class="p">:</span><span class="w"> </span><span class="mi">200</span><span class="p">},</span><span class="w">
+        </span><span class="p">{</span><span class="s2">"date"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2027-03-20"</span><span class="p">,</span><span class="w"> </span><span class="s2">"amount"</span><span class="p">:</span><span class="w"> </span><span class="mi">300</span><span class="p">}</span><span class="w">
+    </span><span class="p">]</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre>
+<blockquote>
+<p>The down payment is 20% of 750, or 150, so the installments must add up to 600. If they don&#39;t, an error is returned:</p>
+</blockquote>
+<pre class="highlight json tab-json"><code><span class="p">{</span><span class="w">
+    </span><span class="s2">"message"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Invalid PaymentSchedule"</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"errors"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
+        </span><span class="s2">"Installments: add up to 601.00 but have to add up to 600.00, the amount of 750.00 minus a down payment of 150.00. They are 1.00 too high"</span><span class="w">
+    </span><span class="p">]</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre>
+<blockquote>
+<p>To split the balance evenly between the dates, leave out the amounts:</p>
+</blockquote>
+<pre class="highlight json tab-json"><code><span class="p">{</span><span class="w">
+    </span><span class="s2">"payment_plan_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"71f98dc3-6d89-4e56-b14b-c0e27dac0158"</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"amount"</span><span class="p">:</span><span class="w"> </span><span class="mi">600</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"frequency_units"</span><span class="p">:</span><span class="w"> </span><span class="s2">"custom"</span><span class="p">,</span><span class="w">
+    </span><span class="s2">"installments"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
+        </span><span class="p">{</span><span class="s2">"date"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2027-01-15"</span><span class="p">},</span><span class="w">
+        </span><span class="p">{</span><span class="s2">"date"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2027-02-01"</span><span class="p">},</span><span class="w">
+        </span><span class="p">{</span><span class="s2">"date"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2027-03-20"</span><span class="p">}</span><span class="w">
+    </span><span class="p">]</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre>
+<p>Set <em>frequency_units</em> to <code>custom</code> to choose the exact date, and optionally the amount, of each payment. These parameters can be used when creating or updating a payment schedule, and in the <em>payment_schedule</em> parameter when <a href="#create-a-new-payment-plan">creating a payment plan</a>. To set installments on plans created from an offer at checkout, see <a href="#custom-installments-at-checkout">custom installments at checkout</a>.</p>
+
+<p>Each object in the <em>installments</em> array has these keys:</p>
+
+<table><thead>
+<tr>
+<th>Parameter</th>
+<th>Type</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead><tbody>
+<tr>
+<td>date</td>
+<td>date</td>
+<td>yes</td>
+<td>date of the payment, YYYY-mm-dd</td>
+</tr>
+<tr>
+<td>amount</td>
+<td>decimal</td>
+<td>no</td>
+<td>amount of the payment</td>
+</tr>
+</tbody></table>
+
+<ul>
+<li>Set an amount for every installment, or for none of them. Without amounts, the balance is split evenly</li>
+<li>Amounts must add up to the amount of the payment schedule minus the down payment, and each must be at least 2.00</li>
+<li>Every date must be after today and can only be used once, with at most 60 installments over 5 years</li>
+</ul>
+
+<p>The payment plan must be opened before the first installment date. After that, <a href="#create-a-new-payment-schedule">create a new payment schedule</a> with new dates first.</p>
+
+<p>If the total changes before the payment plan is opened, for example when tax or shipping is added, the amounts are scaled to the new balance, keeping their proportions. The payment schedule&#39;s <em>custom_installments</em> are the installments you sent, while the amounts that will be charged are in the <em>installments</em> of the response. When amounts differ, <em>payment_amount</em> is the amount of the first installment.</p>
 <h2 id='add-a-contract-signature'>Add a contract signature</h2><pre class="highlight shell tab-shell"><code>curl <span class="s2">"https://partial.ly/api/payment_schedule/sign/64823d54-9d47-4cd9-9db0-b293294ca341"</span> <span class="se">\</span>
   -H <span class="s2">"Authorization: Bearer your_api_key"</span> <span class="se">\</span>
   -H <span class="s2">"Accept: application/json"</span> <span class="se">\</span>
@@ -4991,9 +5409,9 @@ Can&#39;t be done for open or paid status plans.</p>
 </span><span class="p">}</span><span class="w">
 </span></code></pre>
 <p>Adds a signature for a payment plan contract which has not yet been signed. Use this when implementing your own checkout UI after the customer has submit the form and before confirming the payment intent with Stripe.</p>
-<h3 id='http-request-4'>HTTP request</h3>
+<h3 id='http-request-5'>HTTP request</h3>
 <p><code>PUT /payment_schedule/sign/:id</code></p>
-<h3 id='parameters-3'>Parameters</h3>
+<h3 id='parameters-4'>Parameters</h3>
 <table><thead>
 <tr>
 <th>Parameter</th>
@@ -5685,6 +6103,8 @@ Can&#39;t be done for open or paid status plans.</p>
 <p><em>replace :id with the id of the webhook to delete</em></p>
 <h2 id='webhook-events'>Webhook events</h2>
 <p>These are the possible event types delivered via webhook, with examples for each.</p>
+
+<p>The <code>payment_schedule</code> in events also includes the <code>rrule</code>, <code>workday_roll</code>, <code>workday_region</code>, and <code>exdates</code> of <a href="#calendar-rule-schedules">calendar rule schedules</a>, and the <code>custom_installments</code> of <a href="#custom-installments">custom installments</a>. They are null for other types of payment schedules.</p>
 <h2 id='plan_opened-event'>plan_opened event</h2><pre class="highlight json tab-json"><code><span class="p">{</span><span class="w">
   </span><span class="s2">"event"</span><span class="p">:</span><span class="w"> </span><span class="s2">"plan_opened"</span><span class="p">,</span><span class="w">
   </span><span class="s2">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"test"</span><span class="p">,</span><span class="w">
