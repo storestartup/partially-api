@@ -240,7 +240,10 @@ frequency_max | integer | no | | the maximum payment frequency the customer can 
 starts_auto | boolean | no | false | whether or not the first installment should automatically be scheduled relative to the date plan was opened
 starts_date | date | no | | when starts_auto is false, use this date as the first scheduled installment date
 starts_date_flexible | boolean | no | false | allow the customer to choose their first payment date
-starts_date_max_days | integer | no | | the maximum payment frequency the customer can choose
+starts_date_max_days | integer | no | 30 | when starts_date_flexible is true, the maximum number of days in the future the customer can choose
+custom_installments_allowed | boolean | no | false | allow the checkout button to set the dates and amounts of payments. See [custom installments at checkout](#custom-installments-at-checkout)
+custom_installments_max_days | integer | no | 90 | the latest the last custom installment can be, in days from checkout. Maximum 1830
+custom_installments_max_payments | integer | no | 12 | the maximum number of custom installments. Maximum 60
 
 ## Update an offer
 
@@ -316,3 +319,43 @@ Updates an existing offer
 *replace :id with the id of the offer to update*
 
 Same parameters as create offer
+
+## Custom installments at checkout
+
+```html
+<div id="partiallyCheckoutBtn"></div>
+<script>
+document.partiallyButtonConfig = {
+  offer: '60aed439-473f-48e0-80ef-3a8627dd243a',
+  amount: 1500,
+  currency: 'USD',
+  renderSelector: '#partiallyCheckoutBtn',
+  installments: [
+    {date: '2027-01-15', amount: 500},
+    {date: '2027-02-01', amount: 250},
+    {date: '2027-03-01', amount: 450}
+  ]
+};
+
+(function() {
+  var script = document.createElement('script');
+  script.src = 'https://partial.ly/js/partially-checkout-button.js';
+  script.async = true;
+  document.head.appendChild(script);
+})();
+</script>
+```
+
+> With a 20% down payment, 300 is paid at checkout and the installments add up to the remaining 1200
+
+If an offer has *custom_installments_allowed* set to true, the checkout button can set the date, and optionally the amount, of each payment with its *installments* option. The down payment and fees still come from the offer, but its term, frequency, and start date are not used.
+
+- Set an amount for every installment, or for none of them. Without amounts, the balance is split evenly
+- Amounts must add up to the button's *amount* minus the offer's down payment. Leave amounts out if either can change
+- Every date must be after the day the customer checks out. Once the first date has passed, checkout shows an error until you update the dates
+- The number of installments and the last date must be within the offer's *custom_installments_max_payments* and *custom_installments_max_days*
+- If the offer has a flexible down payment, amounts must add up using its default down payment, or the one set with the button's *downPayment* option. If the customer chooses a different one, the amounts are scaled to the new balance
+
+<aside class="warning">
+The installments are part of the checkout URL, so a customer could edit them within the limits of the offer. To create payment plans with installments a customer can't edit, <a href="#create-a-new-payment-plan">create the payment plan</a> with the API and set its <a href="#custom-installments">custom installments</a>.
+</aside>

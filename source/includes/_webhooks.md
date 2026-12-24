@@ -279,6 +279,8 @@ deletes a webhook listener
 
 These are the possible event types delivered via webhook, with examples for each.
 
+The `payment_schedule` in events also includes the `rrule`, `workday_roll`, `workday_region`, and `exdates` of [calendar rule schedules](#calendar-rule-schedules), and the `custom_installments` of [custom installments](#custom-installments). They are null for other types of payment schedules.
+
 ## plan_opened event
 
 ```json

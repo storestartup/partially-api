@@ -288,6 +288,8 @@ In case the supplied payment method requires 3d secure authentication (required 
 
 If the payment plan is currently in `defaulted` status, you must first call the [generate reopen schedule](#generate-reopen-payment-schedule) endpoint to generate a new payment schedule, which you can use to display the updated contract to the customer, before calling the open payment plan endpoint with their signature and payment method.
 
+A payment plan with [custom installments](#custom-installments) must be opened before its first installment date. After that, [create a new payment schedule](#create-a-new-payment-schedule) with new dates first.
+
 ### HTTP request
 
 `PUT /payment_plan/open/:id`
@@ -434,6 +436,10 @@ request(options, function (error, response, payment_plan) {
 ```
 
 Generates a new payment schedule for a `defaulted` status payment plan. This must be done before reopening a defauted payment plan. You can show the contract body from the newly created payment schedule to the customer to collect their signature before opening the payment plan.
+
+If the payment plan had a [calendar rule](#calendar-rule-schedules), the remaining payments follow the same rule, starting the day after the payment plan is reopened. If it had [custom installments](#custom-installments), the remaining dates are kept if they are all still in the future. Otherwise, they are all moved later by the same number of days. Check the returned *installments* before showing the contract to the customer.
+
+A schedule can't be generated while the payment plan has a payment that is still processing.
 
 ### HTTP request
 
